@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { db } from '../../db';
 import { backupService, type SnapshotSummary, type BackupPayload } from '../../services/backupService';
 import { useSecurityStore } from '../../store/useSecurityStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import {
   Store,
   Printer,
@@ -70,7 +71,6 @@ export const SettingsView: React.FC = () => {
     customers: 0
   });
   const [targetDir, setTargetDir] = useState('Local Backups Directory (IndexedDB / AppData)');
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [localSnapshots, setLocalSnapshots] = useState<SnapshotSummary[]>([]);
@@ -141,9 +141,8 @@ export const SettingsView: React.FC = () => {
     loadSettingsAndCounts();
   }, []);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+  const showToast = (msg: string, variant: 'success' | 'error' | 'warning' | 'info' = 'success') => {
+    useFeedbackStore.getState().showToast({ title: msg, variant });
   };
 
   // Global Actions
@@ -228,7 +227,11 @@ export const SettingsView: React.FC = () => {
       const payload = await backupService.readBackupFile(file);
       const validation = backupService.validateBackup(payload);
       if (!validation.valid) {
-        alert(validation.error || 'Invalid backup file format.');
+        await useFeedbackStore.getState().showAlert({
+          title: 'Invalid Backup File',
+          message: validation.error || 'The selected file is not a valid backup format.',
+          variant: 'error',
+        });
         return;
       }
 
@@ -239,7 +242,11 @@ export const SettingsView: React.FC = () => {
       });
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'Corrupted file';
-      alert('Could not read backup file: ' + errMsg);
+      await useFeedbackStore.getState().showAlert({
+        title: 'Could Not Read Backup File',
+        message: errMsg,
+        variant: 'error',
+      });
     } finally {
       e.target.value = '';
     }
@@ -250,13 +257,17 @@ export const SettingsView: React.FC = () => {
     setIsRestoring(true);
     try {
       const res = await backupService.restoreBackup(pendingRestore.payload);
-      showToast(res.message);
+      showToast(res.message, 'success');
       setPendingRestore(null);
       await refreshCounts();
       loadLocalSnapshots();
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'Error';
-      alert('Restore failed: ' + errMsg);
+      await useFeedbackStore.getState().showAlert({
+        title: 'Restore Failed',
+        message: errMsg,
+        variant: 'error',
+      });
     } finally {
       setIsRestoring(false);
     }
@@ -265,7 +276,11 @@ export const SettingsView: React.FC = () => {
   const handleRestoreSnapshot = (snap: SnapshotSummary) => {
     const validation = backupService.validateBackup(snap.payload);
     if (!validation.valid) {
-      alert('Invalid snapshot data.');
+      useFeedbackStore.getState().showToast({
+        title: 'Invalid Snapshot Data',
+        message: 'Snapshot could not be validated for restore.',
+        variant: 'error',
+      });
       return;
     }
     setPendingRestore({
@@ -349,32 +364,64 @@ Local SQLite Audit Verified • Terminal-01
     showToast(next ? 'Supervisor PIN required for item void & order clear.' : 'Supervisor PIN requirement disabled.');
   };
 
-  const handleChangePin = () => {
+  const handleChangePin = async () => {
     const currentPin = useSecurityStore.getState().managerPin;
-    const enteredCurrent = prompt('Enter Current Supervisor PIN to authorize change:', '');
+    const { showPrompt, showToast: showGlobalToast } = useFeedbackStore.getState();
+
+    const enteredCurrent = await showPrompt({
+      title: 'Verify Current Supervisor PIN',
+      message: 'Enter your current Supervisor PIN to authorize changing it.',
+      inputType: 'password',
+      placeholder: 'Enter current PIN',
+      confirmText: 'Verify PIN',
+    });
     if (enteredCurrent === null) return;
     if (enteredCurrent.trim() !== currentPin) {
-      alert('Incorrect current supervisor PIN. Unauthorized.');
+      showGlobalToast({
+        title: 'Unauthorized',
+        message: 'Incorrect current supervisor PIN.',
+        variant: 'error',
+      });
       return;
     }
 
-    const newPin = prompt('Enter new 4-digit Manager Authorization PIN:', '1234');
+    const newPin = await showPrompt({
+      title: 'Set New Supervisor PIN',
+      message: 'Enter a new Manager Authorization PIN (minimum 4 digits).',
+      defaultValue: '',
+      inputType: 'password',
+      placeholder: 'e.g. 4321',
+      minLength: 4,
+      confirmText: 'Update PIN',
+    });
     if (newPin && newPin.trim().length >= 4) {
-      useSecurityStore.getState().updateManagerPin(newPin.trim()).then((ok) => {
-        if (ok) showToast('Manager Authorization PIN updated and saved successfully!');
-      });
+      const ok = await useSecurityStore.getState().updateManagerPin(newPin.trim());
+      if (ok) {
+        showGlobalToast({
+          title: 'Supervisor PIN Updated',
+          message: 'Manager authorization PIN saved successfully.',
+          variant: 'success',
+        });
+      }
     } else if (newPin !== null) {
-      alert('PIN must be at least 4 digits.');
+      showGlobalToast({
+        title: 'PIN Too Short',
+        message: 'Supervisor PIN must be at least 4 digits.',
+        variant: 'warning',
+      });
     }
   };
 
   const handleConfigureQR = () => {
-    alert(
-      'Counter QR Card Details:\n\n' +
-      '• Easypaisa Merchant Till: 0312-9876543\n' +
-      '• JazzCash Merchant Till: 0301-7654321\n\n' +
-      'Place standard acrylic QR display at counter for customer scan.'
-    );
+    useFeedbackStore.getState().showAlert({
+      title: 'Counter QR Payment Terminals',
+      message: 'Place your printed acrylic QR stand at the checkout counter for customer mobile wallet scans.',
+      variant: 'info',
+      details: [
+        { label: 'Easypaisa Merchant Till', value: '0312-9876543' },
+        { label: 'JazzCash Merchant Till', value: '0301-7654321' },
+      ],
+    });
   };
 
   return (
@@ -396,14 +443,6 @@ Local SQLite Audit Verified • Terminal-01
         accept=".json"
         className="hidden"
       />
-
-      {/* Toast Notification Banner */}
-      {toastMessage && (
-        <div className="fixed top-20 right-8 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 border border-slate-700 animate-fade-in">
-          <span className="w-2 h-2 rounded-full bg-[#3FA9A8] animate-ping" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
 
       {/* BEGIN: Settings Header & Subtabs */}
       <div className="px-8 pt-6 pb-4 bg-white border-b border-slate-200 shrink-0" data-purpose="sub-header-navigation">

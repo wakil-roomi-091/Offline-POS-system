@@ -2,6 +2,7 @@ import React from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db';
 import { useUIStore } from '../../store/useUIStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import type { ActiveTab } from '../../types';
 
 interface NavItem {
@@ -258,7 +259,18 @@ export const Sidebar: React.FC = () => {
       <div className="space-y-3 pt-4 border-t border-white/10">
         {/* Help Support Widget */}
         <div 
-          onClick={() => alert('Retail POS Help & Support: Hotline available 24/7')}
+          onClick={() =>
+            useFeedbackStore.getState().showAlert({
+              title: 'Retail POS Help & Support',
+              message: 'Need counter assistance, thermal printer setup, or database backup recovery?',
+              variant: 'info',
+              details: [
+                { label: '24/7 Support Hotline', value: '+1 (555) 234-5678' },
+                { label: 'Search Shortcut', value: 'Ctrl+K / ⌘K' },
+                { label: 'Default Manager PIN', value: '1234 (Editable in Settings)' },
+              ],
+            })
+          }
           className="bg-white/10 backdrop-blur-sm p-3 rounded-2xl flex items-center gap-3 border border-white/10 cursor-pointer hover:bg-white/15 transition-colors"
         >
           <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">

@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { format } from 'date-fns';
 import type { ExpenseRecord } from '../../types';
 import { Calendar, X, TrendingUp, TrendingDown, RefreshCw, FileText, Download } from 'lucide-react';
@@ -324,7 +325,11 @@ export const ExpensesView: React.FC = () => {
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!category || !amount || !vendor.trim()) {
-      alert('Please fill out all mandatory fields.');
+      useFeedbackStore.getState().showToast({
+        title: 'Missing Required Fields',
+        message: 'Please select a category and enter both amount and vendor.',
+        variant: 'warning',
+      });
       return;
     }
 
@@ -354,7 +359,11 @@ export const ExpensesView: React.FC = () => {
 
     setTimeout(() => {
       setIsSaving(false);
-      alert(`Expense Voucher ${voucherNumber} for Rs. ${parsedAmount.toLocaleString()} saved successfully and deducted from Station 1 drawer balance!`);
+      useFeedbackStore.getState().showToast({
+        title: `Voucher ${voucherNumber} Saved`,
+        message: `Rs. ${parsedAmount.toLocaleString()} deducted from Station 1 drawer balance.`,
+        variant: 'success',
+      });
       setCategory('');
       setAmount('');
       setVendor('');
@@ -800,7 +809,17 @@ export const ExpensesView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                alert(`Voucher Details:\nID: ${exp.id}\nCategory: ${exp.category}\nVendor: ${exp.vendor || 'N/A'}\nDescription: ${exp.description}\nAmount: Rs. ${(Number(exp.amount) || 0).toLocaleString()}\nSource: ${exp.paymentSource || exp.paymentMethod}`);
+                                useFeedbackStore.getState().showAlert({
+                                  title: `Expense Voucher ${exp.id}`,
+                                  message: exp.description,
+                                  variant: 'info',
+                                  details: [
+                                    { label: 'Category', value: exp.category },
+                                    { label: 'Vendor', value: exp.vendor || 'N/A' },
+                                    { label: 'Amount', value: `Rs. ${(Number(exp.amount) || 0).toLocaleString()}` },
+                                    { label: 'Payment Source', value: exp.paymentSource || exp.paymentMethod },
+                                  ],
+                                });
                               }}
                               className="p-1.5 hover:bg-teal-50 text-slate-400 hover:text-[#3FA9A8] rounded-lg transition cursor-pointer"
                               title="View Details"
@@ -1128,7 +1147,13 @@ export const ExpensesView: React.FC = () => {
             <button
               className="text-xs font-bold text-[#3FA9A8] hover:text-[#2A6F70] hover:underline cursor-pointer"
               type="button"
-              onClick={() => alert('All vouchers are synced to local IndexedDB & SQLite store without errors.')}
+              onClick={() =>
+                useFeedbackStore.getState().showToast({
+                  title: 'Ledger Synchronized',
+                  message: 'All expense vouchers are synced to local IndexedDB store with zero errors.',
+                  variant: 'success',
+                })
+              }
             >
               View Audit Logs →
             </button>

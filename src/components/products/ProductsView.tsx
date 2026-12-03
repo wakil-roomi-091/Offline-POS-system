@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db';
 import { useUIStore } from '../../store/useUIStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import type { Product, OrderBookingSheet } from '../../types';
 import { 
   Plus, 
@@ -198,9 +199,20 @@ export const ProductsView: React.FC = () => {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+    const confirmed = await useFeedbackStore.getState().showConfirm({
+      title: 'Delete Product',
+      message: `Are you sure you want to permanently remove "${name}" from your inventory catalog?`,
+      variant: 'danger',
+      confirmText: 'Delete Product',
+    });
+    if (confirmed) {
       await db.products.delete(id);
       setSelectedProductIds(selectedProductIds.filter((i) => i !== id));
+      useFeedbackStore.getState().showToast({
+        title: 'Product Deleted',
+        message: `"${name}" removed from catalog.`,
+        variant: 'success',
+      });
     }
   };
 
@@ -337,7 +349,11 @@ export const ProductsView: React.FC = () => {
   // Generate Restock Procurement Sheet
   const handleGenerateRestockPO = async () => {
     if (restockCandidates.length === 0) {
-      alert('All inventory items are currently at healthy stock levels!');
+      useFeedbackStore.getState().showToast({
+        title: 'Inventory Healthy',
+        message: 'All inventory items are currently at healthy stock levels.',
+        variant: 'success',
+      });
       return;
     }
 
@@ -381,8 +397,17 @@ export const ProductsView: React.FC = () => {
     };
 
     await db.bookingSheets.put(sheet);
-    alert(`Restock Procurement Order ${physicalSlipNo} created successfully with ${items.length} items (Total: Rs. ${totalPOValue.toLocaleString()})!\nArchived in Order Booking sheets.`);
     setShowRestockModal(false);
+    await useFeedbackStore.getState().showAlert({
+      title: 'Restock Procurement Order Created',
+      message: `Order ${physicalSlipNo} has been generated and archived in Order Booking.`,
+      variant: 'success',
+      details: [
+        { label: 'Order Reference', value: physicalSlipNo },
+        { label: 'Restock Items', value: `${items.length} products (${totalQty} units)` },
+        { label: 'Estimated PO Total', value: `Rs. ${totalPOValue.toLocaleString()}` },
+      ],
+    });
   };
 
   const clearFilters = () => {

@@ -21,6 +21,7 @@ import {
 import { db } from '../../db';
 import { useShiftStore } from '../../store/useShiftStore';
 import { useSecurityStore } from '../../store/useSecurityStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import type { Customer, CustomerLedgerEntry } from '../../types';
 
 const EMPTY_CUSTOMERS: Customer[] = [];
@@ -73,11 +74,9 @@ export const CustomersView: React.FC = () => {
   // Printable Statement Ref
   const printAreaRef = useRef<HTMLDivElement>(null);
 
-  // Toast feedback
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+  // Toast feedback (routed to global centered toast)
+  const showToast = (msg: string, variant: 'success' | 'error' | 'warning' | 'info' = 'success') => {
+    useFeedbackStore.getState().showToast({ title: msg, variant });
   };
 
   // Unique Areas for filter
@@ -192,11 +191,19 @@ export const CustomersView: React.FC = () => {
   const handleSaveCustomer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerFormData.name.trim()) {
-      alert('Please enter customer/shop name');
+      useFeedbackStore.getState().showToast({
+        title: 'Customer Name Required',
+        message: 'Please enter a customer or shop name.',
+        variant: 'warning',
+      });
       return;
     }
     if (!customerFormData.phone.trim()) {
-      alert('Please enter a contact phone number');
+      useFeedbackStore.getState().showToast({
+        title: 'Phone Number Required',
+        message: 'Please enter a contact phone number.',
+        variant: 'warning',
+      });
       return;
     }
 
@@ -276,7 +283,11 @@ export const CustomersView: React.FC = () => {
     if (!paymentCustomer) return;
     const amountNum = parseFloat(paymentAmount) || 0;
     if (amountNum <= 0) {
-      alert('Please enter a valid payment amount greater than zero.');
+      useFeedbackStore.getState().showToast({
+        title: 'Invalid Payment Amount',
+        message: 'Please enter a valid payment amount greater than zero.',
+        variant: 'warning',
+      });
       return;
     }
 
@@ -341,7 +352,11 @@ export const CustomersView: React.FC = () => {
       }
     } catch (err) {
       console.error('Failed to record customer payment:', err);
-      alert('Error recording payment. Please check database connectivity.');
+      useFeedbackStore.getState().showToast({
+        title: 'Payment Error',
+        message: 'Error recording payment. Please check database connectivity.',
+        variant: 'error',
+      });
     }
   };
 
@@ -357,9 +372,13 @@ export const CustomersView: React.FC = () => {
   };
 
   // Delete Customer
-  const handleDeleteCustomer = (customer: Customer) => {
+  const handleDeleteCustomer = async (customer: Customer) => {
     if (customer.currentBalance > 0) {
-      alert(`Cannot delete customer with active outstanding balance of Rs. ${customer.currentBalance.toLocaleString()}. Settle ledger first.`);
+      await useFeedbackStore.getState().showAlert({
+        title: 'Active Khata Balance',
+        message: `Cannot delete "${customer.name}" while they have an active outstanding balance of Rs. ${customer.currentBalance.toLocaleString()}. Please settle the ledger first.`,
+        variant: 'warning',
+      });
       return;
     }
     requestPinAuthorization('Delete customer record and historical ledger', async () => {
@@ -437,14 +456,6 @@ export const CustomersView: React.FC = () => {
 
   return (
     <div className="flex flex-col w-full space-y-6 select-none font-sans" data-purpose="customers-view-content">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed top-6 right-8 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 className="w-4 h-4 text-teal-400" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* BEGIN: Header & Action Controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

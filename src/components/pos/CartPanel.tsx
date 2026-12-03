@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCartStore } from '../../store/useCartStore';
 import { useUIStore } from '../../store/useUIStore';
 import { useSecurityStore } from '../../store/useSecurityStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { db } from '../../db';
 import type { Product } from '../../types';
 import { ShoppingBag, Trash2, Plus, Minus, FileText } from 'lucide-react';
@@ -34,8 +35,14 @@ export const CartPanel: React.FC = () => {
   const tax = getTax();
   const total = getTotal();
 
-  const handlePromptNote = () => {
-    const note = prompt("Enter customer or checkout note:", orderNote || "Walk-in Customer");
+  const handlePromptNote = async () => {
+    const note = await useFeedbackStore.getState().showPrompt({
+      title: 'Order / Customer Note',
+      message: 'Add a short note for this sale or receipt.',
+      defaultValue: orderNote || 'Walk-in Customer',
+      placeholder: 'e.g. Walk-in Customer, Home Delivery...',
+      confirmText: 'Save Note',
+    });
     if (note !== null) {
       setOrderNote(note.trim());
     }
@@ -232,7 +239,11 @@ export const CartPanel: React.FC = () => {
             disabled={cart.length === 0}
             onClick={() => {
               if (cart.length === 0) {
-                alert("Please add items to current sale first!");
+                useFeedbackStore.getState().showToast({
+                  title: 'Cart Is Empty',
+                  message: 'Please add items to the current sale before checkout.',
+                  variant: 'warning',
+                });
                 return;
               }
               setPaymentModalOpen(true);

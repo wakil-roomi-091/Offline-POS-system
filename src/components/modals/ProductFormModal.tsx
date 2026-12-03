@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useUIStore } from '../../store/useUIStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { db } from '../../db';
 import type { Product, ProductVariation } from '../../types';
 
@@ -146,7 +147,11 @@ export const ProductFormModal: React.FC = () => {
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!name.trim()) {
-      alert('Product name is required.');
+      useFeedbackStore.getState().showToast({
+        title: 'Product Name Required',
+        message: 'Please enter a name for this product.',
+        variant: 'warning',
+      });
       return;
     }
 

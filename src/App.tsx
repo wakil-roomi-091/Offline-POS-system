@@ -22,6 +22,7 @@ import { OpeningCashModal } from './components/modals/OpeningCashModal';
 import { CashMovementModal } from './components/modals/CashMovementModal';
 import { TransactionDetailsModal } from './components/modals/TransactionDetailsModal';
 import { SupervisorPinModal } from './components/modals/SupervisorPinModal';
+import { GlobalFeedbackHost } from './components/modals/GlobalFeedbackHost';
 
 import { useUIStore } from './store/useUIStore';
 import { useShiftStore } from './store/useShiftStore';
@@ -140,6 +141,7 @@ export function App() {
       <CashMovementModal />
       <TransactionDetailsModal />
       <SupervisorPinModal />
+      <GlobalFeedbackHost />
     </div>
   );
 }

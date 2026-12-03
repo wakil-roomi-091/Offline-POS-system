@@ -5,6 +5,7 @@ import { useCartStore } from '../../store/useCartStore';
 import { useUIStore } from '../../store/useUIStore';
 import { useShiftStore } from '../../store/useShiftStore';
 import { useSecurityStore } from '../../store/useSecurityStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { db } from '../../db';
 import type { PaymentMethod, Transaction, CartItem, Customer, CustomerLedgerEntry } from '../../types';
 import { BookOpen, AlertTriangle } from 'lucide-react';
@@ -177,12 +178,20 @@ const PaymentModalContent: React.FC = () => {
   const handleConfirmPayment = async () => {
     if (method === 'credit') {
       if (!selectedCustomerId) {
-        alert('Please select a customer account for Khata / Credit checkout.');
+        useFeedbackStore.getState().showToast({
+          title: 'Select Customer',
+          message: 'Please select a customer account for Khata / Credit checkout.',
+          variant: 'warning',
+        });
         return;
       }
       const customer = liveCustomers.find((c) => c.id === selectedCustomerId);
       if (!customer) {
-        alert('Selected customer could not be found.');
+        useFeedbackStore.getState().showToast({
+          title: 'Customer Not Found',
+          message: 'Selected customer account could not be found.',
+          variant: 'error',
+        });
         return;
       }
 

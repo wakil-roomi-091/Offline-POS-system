@@ -4,6 +4,7 @@ import { db } from '../../db';
 import { useShiftStore } from '../../store/useShiftStore';
 import { useUIStore } from '../../store/useUIStore';
 import { useSecurityStore } from '../../store/useSecurityStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { backupService } from '../../services/backupService';
 import type { ShiftRecord, Transaction, CashMovement, ExpenseRecord } from '../../types';
 import { 
@@ -156,16 +157,36 @@ export const CashClosingView: React.FC = () => {
 
   const handleFinalizeShift = async () => {
     const { verifyPin, managerWitnessPin } = useSecurityStore.getState();
+    const { showToast, showConfirm } = useFeedbackStore.getState();
+
     if (managerWitnessPin && !witnessPin.trim()) {
-      alert('Please enter Manager Witness PIN to authorize shift closing.');
+      showToast({
+        title: 'Manager PIN Required',
+        message: 'Please enter Manager Witness PIN to authorize shift closing.',
+        variant: 'warning',
+      });
       return;
     }
     if (managerWitnessPin && !verifyPin(witnessPin)) {
-      alert('Invalid Manager Witness PIN. Please enter the correct 4-digit supervisor PIN to authorize shift closing.');
+      showToast({
+        title: 'Invalid Witness PIN',
+        message: 'Please enter the correct 4-digit supervisor PIN to authorize shift closing.',
+        variant: 'error',
+      });
       return;
     }
 
-    if (confirm(`Finalize and close Register Shift? Total physical counted cash: Rs. ${parsedCounted.toLocaleString()}`)) {
+    const confirmed = await showConfirm({
+      title: 'Finalize & Close Register Shift',
+      message: 'Confirm closing the active cash register shift and generating the Z-Report?',
+      variant: 'warning',
+      details: [
+        { label: 'Counted Physical Cash', value: `Rs. ${parsedCounted.toLocaleString()}` },
+      ],
+      confirmText: 'Finalize & Close Shift',
+    });
+
+    if (confirmed) {
       setIsFinalizing(true);
       try {
         await backupService.createAutoSnapshot(`Shift Close (Counted: Rs. ${parsedCounted.toLocaleString()})`);
@@ -177,6 +198,11 @@ export const CashClosingView: React.FC = () => {
       setIsFinalizing(false);
 
       if (closed) {
+        showToast({
+          title: 'Register Shift Closed',
+          message: 'Z-Report generated and local snapshot secured.',
+          variant: 'success',
+        });
         setSelectedZReport(closed);
         setActiveReportModal('z_report');
       }

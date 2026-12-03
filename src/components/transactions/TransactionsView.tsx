@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db';
 import { useUIStore } from '../../store/useUIStore';
 import { useSecurityStore } from '../../store/useSecurityStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { format } from 'date-fns';
 import { INITIAL_TRANSACTIONS } from '../../db/seedData';
 import type { Transaction } from '../../types';
@@ -290,7 +291,11 @@ export const TransactionsView: React.FC = () => {
         });
       } catch (err) {
         console.error('Error updating status and inventory:', err);
-        alert('Failed to update transaction status. Please try again.');
+        useFeedbackStore.getState().showToast({
+          title: 'Update Failed',
+          message: 'Failed to update transaction status. Please try again.',
+          variant: 'error',
+        });
       }
     });
   };
@@ -965,7 +970,13 @@ export const TransactionsView: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => alert('Printer Test Feed: OK (Feed paper 20mm, Cutter active)')}
+                onClick={() =>
+                  useFeedbackStore.getState().showToast({
+                    title: 'Printer Test Feed: OK',
+                    message: 'Feed paper 20mm & auto-cutter check active.',
+                    variant: 'success',
+                  })
+                }
                 className="text-[#3FA9A8] font-semibold cursor-pointer hover:underline"
               >
                 Test Feed

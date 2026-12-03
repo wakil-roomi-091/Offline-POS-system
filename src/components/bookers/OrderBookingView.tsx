@@ -20,6 +20,7 @@ import {
   Layers
 } from 'lucide-react';
 import { db, INITIAL_PRODUCTS } from '../../db';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import type { OrderBookingSheet, BookingSheetItem, OrderBooker } from '../../types';
 
 const EMPTY_BOOKING_SHEETS: OrderBookingSheet[] = [];
@@ -180,12 +181,27 @@ export const OrderBookingView: React.FC = () => {
 
   // Delete sheet
   const handleDeleteSheet = async (id: string) => {
-    if (confirm('Are you sure you want to delete this booking sheet?')) {
+    const confirmed = await useFeedbackStore.getState().showConfirm({
+      title: 'Delete Booking Sheet',
+      message: 'Are you sure you want to delete this booking sheet? This action cannot be undone.',
+      variant: 'danger',
+      confirmText: 'Delete Sheet',
+    });
+    if (confirmed) {
       try {
         await db.bookingSheets.delete(id);
         if (viewSheet?.id === id) setViewSheet(null);
+        useFeedbackStore.getState().showToast({
+          title: 'Booking Sheet Deleted',
+          variant: 'success',
+        });
       } catch (err) {
         console.error('Failed to delete booking sheet', err);
+        useFeedbackStore.getState().showToast({
+          title: 'Delete Failed',
+          message: 'Could not remove booking sheet.',
+          variant: 'error',
+        });
       }
     }
   };
@@ -223,11 +239,19 @@ export const OrderBookingView: React.FC = () => {
   const handleSaveNewSheet = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newShopName.trim()) {
-      alert('Please enter a shop / outlet name');
+      useFeedbackStore.getState().showToast({
+        title: 'Shop Name Required',
+        message: 'Please enter a shop or outlet name.',
+        variant: 'warning',
+      });
       return;
     }
     if (lineItems.length === 0) {
-      alert('Please add at least one item to the booking sheet');
+      useFeedbackStore.getState().showToast({
+        title: 'No Items Added',
+        message: 'Please add at least one item to the booking sheet.',
+        variant: 'warning',
+      });
       return;
     }
 
@@ -288,7 +312,11 @@ export const OrderBookingView: React.FC = () => {
       ]);
     } catch (err) {
       console.error('Failed to create booking sheet', err);
-      alert('Error saving booking sheet. Please try again.');
+      useFeedbackStore.getState().showToast({
+        title: 'Save Failed',
+        message: 'Error saving booking sheet. Please try again.',
+        variant: 'error',
+      });
     }
   };
 
