@@ -47,7 +47,7 @@ export const POSTerminal: React.FC = () => {
             )}
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Fast counter checkout, dish customization, order management, and instant receipt generation.
+            Fast counter checkout, inventory lookup, cart management, and instant receipt generation.
           </p>
         </div>
 

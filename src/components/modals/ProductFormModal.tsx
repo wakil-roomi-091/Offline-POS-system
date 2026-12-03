@@ -4,18 +4,17 @@ import { db } from '../../db';
 import type { Product, ProductVariation } from '../../types';
 
 const EMOJI_OPTIONS = [
-  '🍛', '🍲', '🍢', '🫓', '☕', '🥗', '🥤', '🧁', '🍗', '🥩',
-  '☕', '🍵', '🫖', '🥯', '🥪', '🍰', '🍪', '🍔', '🍕', '🍟'
+  '🌾', '🌻', '🥖', '🥛', '🥚', '🍞', '🍪', '🥔', '🫖', '💧',
+  '🥤', '🧴', '🧼', '🧺', '🧻', '🍫', '🥫', '🧂', '🧈', '🛒'
 ];
 
 const CATEGORY_OPTIONS = [
-  'Rice & Biryani',
-  'Main Curries & Karahi',
-  'BBQ & Grills',
-  'Tandoor & Breads',
-  'Beverages',
-  'Desserts & Sweets',
-  'Extras & Condiments',
+  'Groceries & Staples',
+  'Dairy & Bakery',
+  'Snacks & Biscuits',
+  'Tea & Cold Drinks',
+  'Personal Care',
+  'Household & Cleaning',
 ];
 
 const DIETARY_OPTIONS = [
@@ -31,19 +30,19 @@ export const ProductFormModal: React.FC = () => {
   const [prevProduct, setPrevProduct] = useState<Product | null>(null);
   const [name, setName] = useState('');
   const [sku, setSku] = useState('');
-  const [category, setCategory] = useState('Rice & Biryani');
+  const [category, setCategory] = useState('Groceries & Staples');
   const [dietaryTag, setDietaryTag] = useState('Non-Vegetarian');
   const [description, setDescription] = useState('');
-  const [icon, setIcon] = useState('🍛');
+  const [icon, setIcon] = useState('🛒');
   const [isMultiSize, setIsMultiSize] = useState(false);
   const [singlePrice, setSinglePrice] = useState('450');
-  const [costPrice, setCostPrice] = useState('220');
+  const [costPrice, setCostPrice] = useState('350');
   const [stock, setStock] = useState('50');
   const [lowStockThreshold, setLowStockThreshold] = useState('10');
   const [supplierName, setSupplierName] = useState('');
   const [variations, setVariations] = useState<ProductVariation[]>([
-    { name: 'Single / Half', price: 450, sku: 'SKU-S' },
-    { name: 'Double / Full', price: 850, sku: 'SKU-F' },
+    { name: 'Standard Pack', price: 450, sku: 'SKU-S' },
+    { name: 'Family Pack', price: 850, sku: 'SKU-F' },
   ]);
   const [isComplimentary, setIsComplimentary] = useState(false);
   const [showOnPos, setShowOnPos] = useState(true);
@@ -56,7 +55,7 @@ export const ProductFormModal: React.FC = () => {
     if (editingProduct) {
       setName(editingProduct.name || '');
       setSku(editingProduct.sku || `#PRD-4091`);
-      setCategory(editingProduct.category || 'Rice & Biryani');
+      setCategory(editingProduct.category || 'Groceries & Staples');
       setDietaryTag(
         editingProduct.dietaryTag === 'Veg'
           ? 'Vegetarian'
@@ -65,7 +64,7 @@ export const ProductFormModal: React.FC = () => {
           : editingProduct.dietaryTag || 'Non-Vegetarian'
       );
       setDescription(editingProduct.description || '');
-      setIcon(editingProduct.icon || '🍛');
+      setIcon(editingProduct.icon || '🛒');
       setIsMultiSize(Boolean(editingProduct.isMultiSize || (editingProduct.variations && editingProduct.variations.length > 0)));
       setSinglePrice((editingProduct.price || 0).toString());
       setCostPrice((editingProduct.costPrice ?? Math.round((editingProduct.price || 0) * 0.45)).toString());
@@ -76,8 +75,8 @@ export const ProductFormModal: React.FC = () => {
         editingProduct.variations && editingProduct.variations.length > 0
           ? editingProduct.variations
           : [
-              { name: 'Single / Half', price: editingProduct.price || 450, sku: `${editingProduct.sku || 'SKU'}-S` },
-              { name: 'Double / Full', price: (editingProduct.price || 450) * 1.8, sku: `${editingProduct.sku || 'SKU'}-F` },
+              { name: 'Standard Pack', price: editingProduct.price || 450, sku: `${editingProduct.sku || 'SKU'}-S` },
+              { name: 'Family Pack', price: (editingProduct.price || 450) * 1.8, sku: `${editingProduct.sku || 'SKU'}-F` },
             ]
       );
       setIsComplimentary(Boolean(editingProduct.isComplimentary));
@@ -87,19 +86,19 @@ export const ProductFormModal: React.FC = () => {
       const generatedSku = `#PRD-1082`;
       setName('');
       setSku(generatedSku);
-      setCategory('Rice & Biryani');
+      setCategory('Groceries & Staples');
       setDietaryTag('Non-Vegetarian');
       setDescription('');
-      setIcon('🍛');
+      setIcon('🛒');
       setIsMultiSize(false);
       setSinglePrice('450');
-      setCostPrice('220');
+      setCostPrice('350');
       setStock('50');
       setLowStockThreshold('10');
       setSupplierName('');
       setVariations([
-        { name: 'Single / Half', price: 450, sku: `${generatedSku}-S` },
-        { name: 'Double / Full', price: 850, sku: `${generatedSku}-F` },
+        { name: 'Standard Pack', price: 450, sku: `${generatedSku}-S` },
+        { name: 'Family Pack', price: 850, sku: `${generatedSku}-F` },
       ]);
       setIsComplimentary(false);
       setShowOnPos(true);
@@ -262,7 +261,7 @@ export const ProductFormModal: React.FC = () => {
               </label>
               <input
                 className="w-full text-xs rounded-xl border border-slate-200 focus:border-[#3FA9A8] focus:ring-1 focus:ring-[#3FA9A8] py-2 px-3 outline-none"
-                placeholder="e.g. Chicken Karahi"
+                placeholder="e.g. Dalda Cooking Oil 5L"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -315,12 +314,12 @@ export const ProductFormModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Description / Kitchen Instruction */}
+          {/* Product Description & Notes */}
           <div className="space-y-1.5">
-            <label className="block font-semibold text-slate-700">Kitchen Description & Notes</label>
+            <label className="block font-semibold text-slate-700">Product Description &amp; Notes</label>
             <textarea
               className="w-full text-xs rounded-xl border border-slate-200 focus:border-[#3FA9A8] focus:ring-1 focus:ring-[#3FA9A8] p-3 outline-none"
-              placeholder="e.g. Cooked with authentic basmati rice, potatoes, and tender marinated chicken pieces..."
+              placeholder="e.g. Vitamin A & D fortified pure cooking oil in 5L family bottle..."
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -339,7 +338,7 @@ export const ProductFormModal: React.FC = () => {
                   {icon}
                 </div>
                 <p className="font-medium text-slate-700">Click to choose icon or photo</p>
-                <p className="text-[10px] text-slate-400">Selected dish icon: {icon}</p>
+                <p className="text-[10px] text-slate-400">Selected product icon: {icon}</p>
               </div>
             </div>
 

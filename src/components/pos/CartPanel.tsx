@@ -35,7 +35,7 @@ export const CartPanel: React.FC = () => {
   const total = getTotal();
 
   const handlePromptNote = () => {
-    const note = prompt("Enter kitchen instruction or order note:", orderNote || "Dine-In / Table 1");
+    const note = prompt("Enter customer or checkout note:", orderNote || "Walk-in Customer");
     if (note !== null) {
       setOrderNote(note.trim());
     }
@@ -103,7 +103,7 @@ export const CartPanel: React.FC = () => {
                 <ShoppingBag className="w-6 h-6 stroke-1" />
               </div>
               <p className="text-xs font-medium text-slate-600">Cart is currently empty</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Click dishes or items on the left to add</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Scan a barcode or select products from the catalog</p>
             </div>
           ) : (
             cart.map((item) => {
@@ -193,7 +193,7 @@ export const CartPanel: React.FC = () => {
             onClick={handlePromptNote}
           >
             <FileText className="w-3.5 h-3.5 text-slate-400" />
-            <span>{orderNote ? `Note: ${orderNote}` : '+ Add Kitchen Note / Table'}</span>
+            <span>{orderNote ? `Note: ${orderNote}` : '+ Add Customer / Order Note'}</span>
           </button>
         </div>
       </div>

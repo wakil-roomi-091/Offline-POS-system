@@ -84,7 +84,7 @@ export const ProductsView: React.FC = () => {
     const cats = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
     return cats.length > 0
       ? cats
-      : ['Rice & Biryani', 'Main Curries & Karahi', 'BBQ & Grills', 'Tandoor & Breads', 'Beverages', 'Desserts & Sweets', 'Extras & Condiments'];
+      : ['Groceries & Staples', 'Dairy & Bakery', 'Snacks & Biscuits', 'Tea & Cold Drinks', 'Personal Care', 'Household & Cleaning'];
   }, [products]);
 
   // Filtered & Sorted products
