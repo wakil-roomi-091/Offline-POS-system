@@ -7,6 +7,18 @@ export interface ProductVariation {
   sku?: string;
 }
 
+export type ProductImageSource = 'local_upload' | 'asset' | 'ai_generated';
+
+export interface ProductImageRecord {
+  id: string;
+  productId: string;
+  dataUrl: string;
+  mimeType: string;
+  sizeBytes: number;
+  source: ProductImageSource;
+  updatedAt: number;
+}
+
 export interface Product {
   id: string;
   name: string;

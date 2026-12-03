@@ -1,6 +1,8 @@
 import Dexie, { type Table } from 'dexie';
 import type { 
   Product, 
+  ProductImageRecord,
+  ProductImageSource,
   Transaction, 
   ShiftRecord, 
   CashMovement, 
@@ -14,6 +16,7 @@ import type {
 
 export class DinePosDatabase extends Dexie {
   products!: Table<Product, string>;
+  productImages!: Table<ProductImageRecord, string>;
   transactions!: Table<Transaction, string>;
   shifts!: Table<ShiftRecord, string>;
   cashMovements!: Table<CashMovement, string>;
@@ -44,10 +47,54 @@ export class DinePosDatabase extends Dexie {
       customers: 'id, name, phone, area, status, currentBalance',
       customerLedgers: 'id, customerId, timestamp, type, referenceId'
     });
+    this.version(5).stores({
+      products: 'id, name, category, price, isAvailable, sku',
+      productImages: 'id, productId, source, updatedAt'
+    });
   }
 }
 
 export const db = new DinePosDatabase();
+
+/**
+ * Persists a product image directly into IndexedDB (`productImages` + `products.image`)
+ * completely offline with zero external cloud dependencies.
+ */
+export async function saveProductImageOffline(
+  productId: string,
+  dataUrl: string,
+  source: ProductImageSource = 'local_upload'
+): Promise<ProductImageRecord> {
+  const mimeMatch = /^data:([^;]+);/i.exec(dataUrl);
+  const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+  const sizeBytes = new Blob([dataUrl]).size;
+  const record: ProductImageRecord = {
+    id: `img-${productId}`,
+    productId,
+    dataUrl,
+    mimeType,
+    sizeBytes,
+    source,
+    updatedAt: Date.now(),
+  };
+
+  await db.transaction('rw', [db.productImages, db.products], async () => {
+    await db.productImages.put(record);
+    await db.products.update(productId, { image: dataUrl });
+  });
+
+  return record;
+}
+
+/**
+ * Removes any offline stored image record for a product.
+ */
+export async function deleteProductImageOffline(productId: string): Promise<void> {
+  await db.transaction('rw', [db.productImages, db.products], async () => {
+    await db.productImages.where('productId').equals(productId).delete();
+    await db.products.update(productId, { image: undefined });
+  });
+}
 
 export const INITIAL_PRODUCTS: Product[] = [
   {

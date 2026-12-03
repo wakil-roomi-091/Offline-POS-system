@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../../db';
+import { db, deleteProductImageOffline } from '../../db';
 import { useUIStore } from '../../store/useUIStore';
 import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { ProductThumbnail } from '../common/ProductThumbnail';
@@ -208,6 +208,7 @@ export const ProductsView: React.FC = () => {
     });
     if (confirmed) {
       await db.products.delete(id);
+      await deleteProductImageOffline(id);
       setSelectedProductIds(selectedProductIds.filter((i) => i !== id));
       useFeedbackStore.getState().showToast({
         title: 'Product Deleted',

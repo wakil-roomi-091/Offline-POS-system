@@ -1,6 +1,7 @@
 import { db } from '../db';
 import type { 
   Product, 
+  ProductImageRecord,
   Transaction, 
   ShiftRecord, 
   CashMovement, 
@@ -30,6 +31,7 @@ export interface BackupMetadata {
   reason?: string;
   counts: {
     products: number;
+    productImages?: number;
     transactions: number;
     expenses: number;
     shifts: number;
@@ -45,6 +47,7 @@ export interface BackupMetadata {
 export interface BackupPayload {
   metadata: BackupMetadata;
   products: Product[];
+  productImages?: ProductImageRecord[];
   transactions: Transaction[];
   expenses: ExpenseRecord[];
   shifts: ShiftRecord[];
@@ -77,6 +80,7 @@ export const backupService = {
    */
   async generateBackupPayload(reason = 'Manual Backup'): Promise<BackupPayload> {
     const products = await db.products.toArray();
+    const productImages = await db.productImages.toArray();
     const transactions = await db.transactions.toArray();
     const expenses = await db.expenses.toArray();
     const shifts = await db.shifts.toArray();
@@ -98,6 +102,7 @@ export const backupService = {
       reason,
       counts: {
         products: products.length,
+        productImages: productImages.length,
         transactions: transactions.length,
         expenses: expenses.length,
         shifts: shifts.length,
@@ -113,6 +118,7 @@ export const backupService = {
     return {
       metadata,
       products,
+      productImages,
       transactions,
       expenses,
       shifts,
@@ -148,6 +154,7 @@ export const backupService = {
 
     const counts: BackupMetadata['counts'] = {
       products: Array.isArray(payload.products) ? payload.products.length : 0,
+      productImages: Array.isArray(payload.productImages) ? payload.productImages.length : 0,
       transactions: Array.isArray(payload.transactions) ? payload.transactions.length : 0,
       expenses: Array.isArray(payload.expenses) ? payload.expenses.length : 0,
       shifts: Array.isArray(payload.shifts) ? payload.shifts.length : 0,
@@ -181,6 +188,7 @@ export const backupService = {
         'rw',
         [
           db.products,
+          db.productImages,
           db.transactions,
           db.expenses,
           db.shifts,
@@ -196,6 +204,13 @@ export const backupService = {
             await db.products.clear();
             if (payload.products.length > 0) {
               await db.products.bulkAdd(payload.products);
+            }
+          }
+
+          if (Array.isArray(payload.productImages)) {
+            await db.productImages.clear();
+            if (payload.productImages.length > 0) {
+              await db.productImages.bulkAdd(payload.productImages);
             }
           }
 
@@ -293,6 +308,7 @@ export const backupService = {
     const counts = payload.metadata.counts;
     const totalRecords: number =
       (counts.products || 0) +
+      (counts.productImages || 0) +
       (counts.transactions || 0) +
       (counts.expenses || 0) +
       (counts.shifts || 0) +

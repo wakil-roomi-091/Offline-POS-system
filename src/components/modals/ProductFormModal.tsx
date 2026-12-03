@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Upload, Smile, Trash2 } from 'lucide-react';
 import { useUIStore } from '../../store/useUIStore';
 import { useFeedbackStore } from '../../store/useFeedbackStore';
-import { db } from '../../db';
+import { db, saveProductImageOffline, deleteProductImageOffline } from '../../db';
 import { ProductThumbnail } from '../common/ProductThumbnail';
 import type { Product, ProductVariation } from '../../types';
 
@@ -241,9 +241,16 @@ export const ProductFormModal: React.FC = () => {
         isAvailable,
         portionSize,
       });
+
+      if (image && image.startsWith('data:')) {
+        await saveProductImageOffline(editingProduct.id, image, 'local_upload');
+      } else if (!image) {
+        await deleteProductImageOffline(editingProduct.id);
+      }
     } else {
+      const newProductId = `p-${Date.now()}`;
       const newProduct: Product = {
-        id: `p-${Date.now()}`,
+        id: newProductId,
         name: name.trim(),
         sku: sku.trim(),
         category,
@@ -264,6 +271,10 @@ export const ProductFormModal: React.FC = () => {
         portionSize,
       };
       await db.products.add(newProduct);
+
+      if (image && image.startsWith('data:')) {
+        await saveProductImageOffline(newProductId, image, 'local_upload');
+      }
     }
 
     closeModal();
@@ -419,7 +430,9 @@ export const ProductFormModal: React.FC = () => {
                     {image ? 'Custom product photo attached' : 'No custom photo uploaded'}
                   </p>
                   <p className="text-[11px] text-slate-400">
-                    Upload JPG/PNG/WebP (auto-optimized offline) or pick a fallback icon.
+                    {image && image.startsWith('data:')
+                      ? `Stored offline in local database (~${Math.max(1, Math.round(image.length / 1024))} KB)`
+                      : 'Upload JPG/PNG/WebP (saved directly in local database) or pick a fallback icon.'}
                   </p>
                 </div>
 
