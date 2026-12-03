@@ -62,6 +62,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 12,
     supplierName: 'Guard Rice & Grains Ltd',
     icon: '🌾',
+    image: './products/basmati-rice.jpg',
     isAvailable: true,
     isMultiSize: true,
     variations: [
@@ -82,6 +83,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 10,
     supplierName: 'Dalda Foods Pakistan',
     icon: '🌻',
+    image: './products/cooking-oil.jpg',
     isAvailable: true,
     isMultiSize: true,
     variations: [
@@ -102,6 +104,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 10,
     supplierName: 'Punjab Flour Mills',
     icon: '🥖',
+    image: './products/wheat-atta.jpg',
     isAvailable: true,
     description: 'Stone-ground 100% whole wheat flour milled fresh from golden harvest wheat.'
   },
@@ -117,6 +120,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 18,
     supplierName: 'FrieslandCampina Engro',
     icon: '🥛',
+    image: './products/milk-pack.jpg',
     isAvailable: true,
     description: 'UHT treated full cream dairy milk in resealable 1-litre family carton.'
   },
@@ -132,6 +136,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 10,
     supplierName: 'K&N Poultry Farms',
     icon: '🥚',
+    image: './products/fresh-eggs.jpg',
     isAvailable: true,
     description: 'Clean, graded grade-A farm eggs packed in protective 12-count pulp tray.'
   },
@@ -147,6 +152,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 8,
     supplierName: 'Dawn Bread & Bakers',
     icon: '🍞',
+    image: './products/sliced-bread.jpg',
     isAvailable: true,
     description: 'Soft, fresh enriched milk bread sliced uniformly for daily breakfast and sandwiches.'
   },
@@ -162,6 +168,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 12,
     supplierName: 'Peek Freans EBM',
     icon: '🍪',
+    image: './products/biscuits-pack.jpg',
     isAvailable: true,
     description: 'Crisp classic egg & milk biscuits packed in stay-fresh twin-wrap family box.'
   },
@@ -177,6 +184,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 15,
     supplierName: 'PepsiCo Snacks Dist.',
     icon: '🥔',
+    image: './products/potato-chips.jpg',
     isAvailable: true,
     description: 'Thinly sliced golden potatoes seasoned lightly with pure sea salt.'
   },
@@ -192,6 +200,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 10,
     supplierName: 'Tapal Tea Pvt Ltd',
     icon: '🫖',
+    image: './products/black-tea.jpg',
     isAvailable: true,
     description: 'Rich aromatic Kenyan black tea granules for strong everyday chai.'
   },
@@ -207,6 +216,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 24,
     supplierName: 'Nestlé Waters Dist.',
     icon: '💧',
+    image: './products/mineral-water.jpg',
     isAvailable: true,
     description: 'Purified drinking water balanced with essential minerals.'
   },
@@ -222,6 +232,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 15,
     supplierName: 'PepsiCo Bottlers',
     icon: '🥤',
+    image: './products/cola-bottle.svg',
     isAvailable: false,
     description: 'Chilled family-size carbonated cola soft drink.'
   },
@@ -237,6 +248,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 8,
     supplierName: 'Unilever Personal Care',
     icon: '🧴',
+    image: './products/shampoo-bottle.svg',
     isAvailable: true,
     description: 'Nourishing black-shine and smooth manageability hair shampoo.'
   },
@@ -252,6 +264,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 10,
     supplierName: 'P&G Hygiene Dist.',
     icon: '🧼',
+    image: './products/bath-soap.svg',
     isAvailable: true,
     description: 'Antibacterial family bath soap bundle in pure white classic scent.'
   },
@@ -267,6 +280,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 10,
     supplierName: 'Unilever Home Care',
     icon: '🧺',
+    image: './products/washing-powder.svg',
     isAvailable: true,
     description: 'Quick-wash stain removal laundry detergent powder for machine and hand wash.'
   },
@@ -282,6 +296,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     lowStockThreshold: 12,
     supplierName: 'Packages Limited',
     icon: '🧻',
+    image: './products/facial-tissue.svg',
     isAvailable: true,
     description: 'Ultra-soft 2-ply virgin pulp facial tissues in pop-up dispenser box.'
   }
@@ -325,6 +340,15 @@ export async function initializeDatabase() {
     const legacyIds = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
     await db.products.bulkDelete(legacyIds);
     await db.products.bulkPut(INITIAL_PRODUCTS);
+  } else {
+    // Attach default product images to existing seed items if missing
+    for (const seedProd of INITIAL_PRODUCTS) {
+      if (!seedProd.image) continue;
+      const existing = await db.products.get(seedProd.id);
+      if (existing && !existing.image) {
+        await db.products.update(seedProd.id, { image: seedProd.image });
+      }
+    }
   }
 
   const transactionCount = await db.transactions.count();

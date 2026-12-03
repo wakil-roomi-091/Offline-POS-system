@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { OutOfStockModal } from '../modals/OutOfStockModal';
+import { ProductThumbnail } from '../common/ProductThumbnail';
 
 const CATEGORY_VISITS_STORAGE_KEY = 'dinepos_category_visits_v1';
 const MAX_MOST_VISITED = 4;
@@ -664,9 +665,14 @@ export const ProductCatalog: React.FC = () => {
             >
               {/* Image & Stock Badge Overlay */}
               <div className="aspect-square w-full rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-4xl shadow-inner relative overflow-hidden">
-                <span className={`transition-transform duration-200 ${isOutOfStock ? 'grayscale opacity-60' : 'group-hover:scale-110'}`}>
-                  {item.icon}
-                </span>
+                <ProductThumbnail
+                  image={item.image}
+                  icon={item.icon}
+                  alt={item.name}
+                  className={`w-full h-full transition-transform duration-200 ${isOutOfStock ? 'grayscale opacity-60' : 'group-hover:scale-105'}`}
+                  imgClassName="w-full h-full object-cover"
+                  iconClassName="text-4xl"
+                />
 
                 {/* In Cart Indicator */}
                 {inCartQty > 0 && (

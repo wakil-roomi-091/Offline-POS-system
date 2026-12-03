@@ -1,8 +1,46 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Upload, Smile, Trash2 } from 'lucide-react';
 import { useUIStore } from '../../store/useUIStore';
 import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { db } from '../../db';
+import { ProductThumbnail } from '../common/ProductThumbnail';
 import type { Product, ProductVariation } from '../../types';
+
+/**
+ * Compresses and center-crops/fits an uploaded image file to a lightweight square JPEG data URL
+ * so offline IndexedDB remains compact and renders instantaneously.
+ */
+function compressProductImage(file: File, maxSize = 360): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read selected image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Unsupported or corrupted image file.'));
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = maxSize;
+        canvas.height = maxSize;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 0, maxSize, maxSize);
+        const scale = Math.min(maxSize / img.width, maxSize / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        const dx = (maxSize - drawW) / 2;
+        const dy = (maxSize - drawH) / 2;
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+        resolve(canvas.toDataURL('image/jpeg', 0.84));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 const EMOJI_OPTIONS = [
   '🌾', '🌻', '🥖', '🥛', '🥚', '🍞', '🍪', '🥔', '🫖', '💧',
@@ -35,7 +73,9 @@ export const ProductFormModal: React.FC = () => {
   const [dietaryTag, setDietaryTag] = useState('Non-Vegetarian');
   const [description, setDescription] = useState('');
   const [icon, setIcon] = useState('🛒');
+  const [image, setImage] = useState<string>('');
   const [isMultiSize, setIsMultiSize] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [singlePrice, setSinglePrice] = useState('450');
   const [costPrice, setCostPrice] = useState('350');
   const [stock, setStock] = useState('50');
@@ -66,6 +106,7 @@ export const ProductFormModal: React.FC = () => {
       );
       setDescription(editingProduct.description || '');
       setIcon(editingProduct.icon || '🛒');
+      setImage(editingProduct.image || '');
       setIsMultiSize(Boolean(editingProduct.isMultiSize || (editingProduct.variations && editingProduct.variations.length > 0)));
       setSinglePrice((editingProduct.price || 0).toString());
       setCostPrice((editingProduct.costPrice ?? Math.round((editingProduct.price || 0) * 0.45)).toString());
@@ -91,6 +132,7 @@ export const ProductFormModal: React.FC = () => {
       setDietaryTag('Non-Vegetarian');
       setDescription('');
       setIcon('🛒');
+      setImage('');
       setIsMultiSize(false);
       setSinglePrice('450');
       setCostPrice('350');
@@ -186,6 +228,7 @@ export const ProductFormModal: React.FC = () => {
         dietaryTag: shortDietaryTag,
         description: description.trim(),
         icon,
+        image: image || undefined,
         price: calculatedPrice,
         costPrice: parsedCost,
         stock: parsedStock,
@@ -207,6 +250,7 @@ export const ProductFormModal: React.FC = () => {
         dietaryTag: shortDietaryTag,
         description: description.trim(),
         icon,
+        image: image || undefined,
         price: calculatedPrice,
         costPrice: parsedCost,
         stock: parsedStock,
@@ -332,18 +376,83 @@ export const ProductFormModal: React.FC = () => {
           </div>
 
           {/* Product Image / Icon Selection */}
-          <div className="space-y-1.5">
-            <label className="block font-semibold text-slate-700">Product Image Thumbnail</label>
-            <div
-              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-              className="border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-[#3FA9A8] transition-colors cursor-pointer bg-slate-50/50"
-            >
-              <div className="flex flex-col items-center justify-center gap-1.5">
-                <div className="w-10 h-10 rounded-2xl bg-teal-50 text-2xl flex items-center justify-center border border-teal-200 shadow-xs">
-                  {icon}
+          <div className="space-y-2">
+            <label className="block font-semibold text-slate-700">Product Image &amp; Thumbnail</label>
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                  const dataUrl = await compressProductImage(file);
+                  setImage(dataUrl);
+                  setShowEmojiPicker(false);
+                } catch (err) {
+                  useFeedbackStore.getState().showToast({
+                    title: 'Image Upload Failed',
+                    message: err instanceof Error ? err.message : 'Please select a valid image.',
+                    variant: 'error',
+                  });
+                }
+              }}
+            />
+
+            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-4 bg-slate-50/60 flex items-center gap-4">
+              <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
+                <ProductThumbnail
+                  image={image}
+                  icon={icon}
+                  alt={name || 'Product thumbnail'}
+                  className="w-full h-full"
+                  imgClassName="w-full h-full object-cover"
+                  iconClassName="text-3xl"
+                />
+              </div>
+
+              <div className="flex-1 min-w-0 space-y-2">
+                <div>
+                  <p className="font-semibold text-slate-800 text-xs">
+                    {image ? 'Custom product photo attached' : 'No custom photo uploaded'}
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Upload JPG/PNG/WebP (auto-optimized offline) or pick a fallback icon.
+                  </p>
                 </div>
-                <p className="font-medium text-slate-700">Click to choose icon or photo</p>
-                <p className="text-[10px] text-slate-400">Selected product icon: {icon}</p>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => imageInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3FA9A8] hover:bg-[#349695] text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{image ? 'Change Photo' : 'Upload Photo'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition cursor-pointer"
+                  >
+                    <Smile className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Fallback Icon ({icon})</span>
+                  </button>
+
+                  {image && (
+                    <button
+                      type="button"
+                      onClick={() => setImage('')}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold transition cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -358,7 +467,7 @@ export const ProductFormModal: React.FC = () => {
                       setIcon(em);
                       setShowEmojiPicker(false);
                     }}
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center text-lg hover:bg-teal-50 transition-colors ${
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center text-lg hover:bg-teal-50 transition-colors cursor-pointer ${
                       icon === em ? 'bg-teal-100 ring-2 ring-[#3FA9A8]' : 'bg-slate-50'
                     }`}
                   >

@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db';
 import { useUIStore } from '../../store/useUIStore';
 import { useFeedbackStore } from '../../store/useFeedbackStore';
+import { ProductThumbnail } from '../common/ProductThumbnail';
 import type { Product, OrderBookingSheet } from '../../types';
 import { 
   Plus, 
@@ -717,9 +718,15 @@ export const ProductsView: React.FC = () => {
                       <td className={`py-3.5 px-4 ${isUnavailable ? 'opacity-75' : ''}`}>
                         <div className="flex items-center gap-3">
                           <div
-                            className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base shrink-0 border ${iconStyleClass}`}
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base shrink-0 border overflow-hidden ${iconStyleClass}`}
                           >
-                            {p.icon || '🍽️'}
+                            <ProductThumbnail
+                              image={p.image}
+                              icon={p.icon || '🛒'}
+                              alt={p.name}
+                              className="w-full h-full"
+                              imgClassName="w-full h-full object-cover"
+                            />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">

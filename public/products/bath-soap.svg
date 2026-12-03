@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#F8FAFC"/>
+  <ellipse cx="205" cy="330" rx="118" ry="18" fill="#CBD5E1" opacity="0.55"/>
+  <defs>
+    <linearGradient id="soapBox" x1="95" y1="100" x2="275" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="tealBand" x1="95" y1="150" x2="275" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3FA9A8"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="soapBar" x1="205" y1="240" x2="320" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+  </defs>
+  <!-- 3-Pack Carton -->
+  <rect x="84" y="106" width="194" height="196" rx="16" fill="url(#soapBox)" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="84" y="106" width="194" height="58" rx="16" fill="url(#tealBand)"/>
+  <rect x="84" y="142" width="194" height="22" fill="url(#tealBand)"/>
+  <!-- Shield Icon -->
+  <path d="M181 178 L208 189 L208 212 C208 228 196 240 181 245 C166 240 154 228 154 212 L154 189 Z" fill="#CCFBF1" stroke="#0D9488" stroke-width="2.5"/>
+  <path d="M172 211 L179 218 L192 204" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="181" y="138" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18" fill="#FFFFFF">PURE SHIELD</text>
+  <text x="181" y="272" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="12" fill="#0F766E">ANTIBACTERIAL • 3-PACK</text>
+  <!-- Foreground Sculpted Soap Bar -->
+  <rect x="200" y="246" width="124" height="72" rx="28" fill="url(#soapBar)" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="218" y="260" width="88" height="44" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="262" y="286" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="11" fill="#0F766E">FRESH</text>
+</svg>

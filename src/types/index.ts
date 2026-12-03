@@ -18,6 +18,7 @@ export interface Product {
   supplierName?: string;
   sku?: string;
   icon: string;
+  image?: string;
   isAvailable: boolean;
   dietaryTag?: 'Non-Veg' | 'Veg' | 'Egg-Only' | 'Vegan' | string;
   description?: string;
@@ -35,6 +36,7 @@ export interface CartItem {
   price: number;
   qty: number;
   icon: string;
+  image?: string;
   notes?: string;
   variation?: string;
 }

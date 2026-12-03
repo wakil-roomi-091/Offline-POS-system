@@ -1,5 +1,6 @@
 import { X, Printer } from 'lucide-react';
 import { useUIStore } from '../../store/useUIStore';
+import { ProductThumbnail } from '../common/ProductThumbnail';
 import { format } from 'date-fns';
 
 export const TransactionDetailsModal: React.FC = () => {
@@ -83,8 +84,17 @@ export const TransactionDetailsModal: React.FC = () => {
             <div className="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden">
               {selectedTransaction.items.map((item, idx) => (
                 <div key={idx} className="p-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg">{item.icon}</span>
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-center overflow-hidden shrink-0">
+                      <ProductThumbnail
+                        image={item.image}
+                        icon={item.icon}
+                        alt={item.name}
+                        className="w-full h-full"
+                        imgClassName="w-full h-full object-cover"
+                        iconClassName="text-lg"
+                      />
+                    </div>
                     <div>
                       <div className="font-bold text-slate-800">{item.name}</div>
                       <div className="text-[11px] text-slate-400">

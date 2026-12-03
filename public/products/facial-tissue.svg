@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#F8FAFC"/>
+  <ellipse cx="200" cy="322" rx="134" ry="18" fill="#CBD5E1" opacity="0.55"/>
+  <defs>
+    <linearGradient id="tissueBoxFront" x1="70" y1="210" x2="330" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3FA9A8"/>
+      <stop offset="100%" stop-color="#287D7C"/>
+    </linearGradient>
+    <linearGradient id="tissueBoxTop" x1="70" y1="160" x2="330" y2="215" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6FFFA"/>
+      <stop offset="100%" stop-color="#99F6E4"/>
+    </linearGradient>
+  </defs>
+  <!-- Pulled Soft White Facial Tissue -->
+  <path d="M148 186 C132 135 154 92 188 88 C215 85 224 114 252 108 C275 103 266 146 250 186 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <path d="M168 184 C166 150 182 126 202 126 C220 126 232 145 230 184" fill="#F1F5F9"/>
+  <!-- Box Top -->
+  <path d="M72 208 L108 164 L292 164 L328 208 Z" fill="url(#tissueBoxTop)" stroke="#5EEAD4" stroke-width="1.5"/>
+  <!-- Box Opening -->
+  <ellipse cx="200" cy="186" rx="58" ry="10" fill="#0F766E"/>
+  <!-- Box Front -->
+  <rect x="72" y="208" width="256" height="104" rx="10" fill="url(#tissueBoxFront)"/>
+  <!-- Minimal Petal Decoration & Typography -->
+  <circle cx="114" cy="260" r="22" fill="#FFFFFF" opacity="0.18"/>
+  <circle cx="124" cy="252" r="14" fill="#FFFFFF" opacity="0.22"/>
+  <text x="208" y="256" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18" letter-spacing="1" fill="#FFFFFF">SOFT PETAL</text>
+  <text x="208" y="278" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="11.5" letter-spacing="0.5" fill="#CCFBF1">150 FACIAL TISSUES • 2-PLY</text>
+</svg>

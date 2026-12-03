@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#F8FAFC"/>
+  <ellipse cx="200" cy="346" rx="102" ry="15" fill="#CBD5E1" opacity="0.55"/>
+  <defs>
+    <linearGradient id="detergentPouch" x1="100" y1="65" x2="300" y2="335" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="55%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+  <!-- Sealed Detergent Pouch -->
+  <path d="M114 70 L286 70 L298 320 C298 334 286 342 272 342 L128 342 C114 342 102 334 102 320 Z" fill="url(#detergentPouch)" stroke="#075985" stroke-width="2"/>
+  <rect x="114" y="60" width="172" height="16" rx="4" fill="#38BDF8"/>
+  <!-- Dynamic Wash Burst -->
+  <circle cx="200" cy="195" r="56" fill="#FFFFFF" opacity="0.95"/>
+  <circle cx="200" cy="195" r="44" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+  <path d="M174 195 Q200 165 226 195 Q200 225 174 195 Z" fill="#0284C7"/>
+  <circle cx="256" cy="135" r="9" fill="#BAE6FD" opacity="0.85"/>
+  <circle cx="268" cy="154" r="5" fill="#BAE6FD" opacity="0.85"/>
+  <circle cx="136" cy="152" r="7" fill="#BAE6FD" opacity="0.75"/>
+  <text x="200" y="114" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18" letter-spacing="1" fill="#FFFFFF">ULTRA WASH</text>
+  <text x="200" y="294" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="13" fill="#E0F2FE">DETERGENT POWDER</text>
+  <rect x="166" y="306" width="68" height="20" rx="10" fill="#FACC15"/>
+  <text x="200" y="320" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="11" fill="#713F12">1 KG PACK</text>
+</svg>

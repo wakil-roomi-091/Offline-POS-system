@@ -8,6 +8,7 @@ import { db } from '../../db';
 import type { Product } from '../../types';
 import { ShoppingBag, Trash2, Plus, Minus, FileText } from 'lucide-react';
 import { OutOfStockModal } from '../modals/OutOfStockModal';
+import { ProductThumbnail } from '../common/ProductThumbnail';
 
 export const CartPanel: React.FC = () => {
   const { 
@@ -123,9 +124,15 @@ export const CartPanel: React.FC = () => {
                   {/* Item Icon & Name */}
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <div className="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center text-base shrink-0 border border-slate-200/70 relative">
-                      {item.icon}
+                      <ProductThumbnail
+                        image={item.image ?? product?.image}
+                        icon={item.icon}
+                        alt={item.name}
+                        className="w-full h-full rounded-xl"
+                        imgClassName="w-full h-full object-cover rounded-xl"
+                      />
                       {isDepletedWarning && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white" title="Stock exceeded" />
+                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white z-10" title="Stock exceeded" />
                       )}
                     </div>
                     <div className="truncate">

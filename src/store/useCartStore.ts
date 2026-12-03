@@ -50,6 +50,7 @@ export const useCartStore = create<CartState>((set, get) => ({
         price: product.price,
         qty: 1,
         icon: product.icon,
+        image: product.image,
         variation,
       };
       return { cart: [...state.cart, newItem] };

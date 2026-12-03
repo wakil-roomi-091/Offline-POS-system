@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Check } from 'lucide-react';
 import { useUIStore } from '../../store/useUIStore';
 import { useCartStore } from '../../store/useCartStore';
+import { ProductThumbnail } from '../common/ProductThumbnail';
 
 export const VariationSelectorModal: React.FC = () => {
   const { 
@@ -69,9 +70,15 @@ export const VariationSelectorModal: React.FC = () => {
         {/* Header */}
         <div className="p-6 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-3xl p-2 bg-white rounded-xl border border-slate-200">
-              {selectedProductForVariation.icon}
-            </span>
+            <div className="w-12 h-12 bg-white rounded-xl border border-slate-200 flex items-center justify-center text-3xl overflow-hidden shrink-0">
+              <ProductThumbnail
+                image={selectedProductForVariation.image}
+                icon={selectedProductForVariation.icon}
+                alt={selectedProductForVariation.name}
+                className="w-full h-full"
+                imgClassName="w-full h-full object-cover"
+              />
+            </div>
             <div>
               <span className="text-[10px] uppercase font-bold tracking-wider text-[#43AAA9]">
                 Product Modifiers
